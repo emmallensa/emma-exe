@@ -151,7 +151,7 @@ export default function Historias({ d }: { d: Wrapped }) {
           <p className="t" style={{ fontSize: 24, fontWeight: 700 }}>Estás entre las</p>
           <p className="big pop" style={{ fontSize: 150 }}>{d.grupo.n}</p>
           <p className="t" style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.2 }}>{d.grupo.texto}</p>
-          <p className="sm" style={{ marginTop: 8 }}>De todas las personas que compraron algo en 2025 o 2026. El {d.grupo.pct}.</p>
+          <p className="sm" style={{ marginTop: 8 }}>De las 1.378 personas que compraron algo en 2025 o 2026. El {d.grupo.pct}.</p>
           <div className="sp" style={{ flex: 1.2 }} />
         </>
       ),

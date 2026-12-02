@@ -79,7 +79,7 @@ const EN_VENTA: Record<number, { nombre: string; precio: number }> = {
 };
 
 /** Cifras de grupo (compradores de 2025-2026). Se recalculan con /api/wrapped/admin?paso=stats antes de enviar. */
-export const GRUPO = { total: 1497, alMenos: { 2: 540, 3: 251, 4: 175, 5: 118, 6: 78 } as Record<number, number> };
+export const GRUPO = { total: 1378, alMenos: { 2: 540, 3: 251, 4: 175, 5: 117, 6: 77 } as Record<number, number> }; // 2 dic 2026
 
 export const CUPON = "WRAPPED15";
 export const DESCUENTO = 0.15;
@@ -260,4 +260,14 @@ export async function datosWrapped(email: string, now = new Date()): Promise<Wra
     urlCompra: `${URL_COMPRA}?cupon=${CUPON}${reco ? `&quiero=${reco.id}` : ""}`,
     cerrado: now > NAVIDAD_HASTA,
   };
+}
+
+/** Solo para la vista previa de Emma: email de un cliente de WooCommerce por su ID. */
+export async function emailCliente(id: number): Promise<string | null> {
+  const base = process.env.WC_URL || "https://emmallensa.com";
+  const auth = Buffer.from(`${process.env.WC_CONSUMER_KEY}:${process.env.WC_CONSUMER_SECRET}`).toString("base64");
+  const r = await fetch(`${base}/wp-json/wc/v3/customers/${id}?_fields=email`, { headers: { Authorization: `Basic ${auth}` }, cache: "no-store" });
+  if (!r.ok) return null;
+  const j = (await r.json()) as { email?: string };
+  return j.email?.toLowerCase() || null;
 }

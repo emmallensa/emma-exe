@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const KIT = process.env.KIT_API_BASE || "https://api.kit.com/v4";
 const CAMPO = Number(process.env.KIT_CAMPO_WRAPPED || 1453852); // wrapped_url
 const ETIQUETA = Number(process.env.TAG_WRAPPED || 26747960); // wrapped 2026
-const URL_BASE = process.env.WRAPPED_URL || "https://exe.emmallensa.com/w/";
+const URL_BASE = process.env.WRAPPED_URL || "https://wrapped.emmallensa.com/";
 
 type O = { status: string; created_via: string; billing: { email: string }; line_items: { product_id: number; total: string }[] };
 

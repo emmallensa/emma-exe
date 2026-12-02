@@ -9,7 +9,7 @@ function secret() {
   return new TextEncoder().encode(s);
 }
 
-export async function makeToken(email: string, purpose: "login" | "session", ttl: string) {
+export async function makeToken(email: string, purpose: "login" | "session" | "wrapped", ttl: string) {
   return new SignJWT({ email: email.toLowerCase(), purpose })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -17,7 +17,7 @@ export async function makeToken(email: string, purpose: "login" | "session", ttl
     .sign(secret());
 }
 
-export async function readToken(token: string, purpose: "login" | "session") {
+export async function readToken(token: string, purpose: "login" | "session" | "wrapped") {
   try {
     const { payload } = await jwtVerify(token, secret());
     if (payload.purpose !== purpose || typeof payload.email !== "string") return null;

@@ -4,14 +4,14 @@ import { mismoEmail } from "./email";
 // API REST de WooCommerce con una clave de SOLO LECTURA (WooCommerce > Ajustes > Avanzado > API REST).
 // Si no hay clave, la app funciona igual (solo con Kit) y no descarta cursos comprados.
 
-type Order = {
+export type Order = {
   id: number;
   status: string;
   created_via: string;
   date_created_gmt: string;
   total: string;
-  billing: { email: string };
-  line_items: { product_id: number }[];
+  billing: { email: string; first_name?: string };
+  line_items: { product_id: number; name?: string; total?: string }[];
   meta_data?: { key: string; value: unknown }[];
 };
 
@@ -19,7 +19,7 @@ const PAGADO = ["completed", "processing"];
 
 export const wooConfigurado = () => !!(process.env.WC_CONSUMER_KEY && process.env.WC_CONSUMER_SECRET);
 
-async function ordersFor(email: string): Promise<Order[]> {
+export async function ordersFor(email: string): Promise<Order[]> {
   const base = process.env.WC_URL || "https://emmallensa.com";
   const auth = Buffer.from(`${process.env.WC_CONSUMER_KEY}:${process.env.WC_CONSUMER_SECRET}`).toString("base64");
   const out: Order[] = [];
@@ -37,7 +37,7 @@ async function ordersFor(email: string): Promise<Order[]> {
   return out.filter((o) => mismoEmail(o.billing?.email || "", email));
 }
 
-const esRenovacion = (o: Order) =>
+export const esRenovacion = (o: Order) =>
   o.created_via === "subscription" || !!o.meta_data?.some((m) => m.key === "_subscription_renewal");
 
 export type InfoWoo = { compraBF: boolean; productos: Set<number>; miembro: boolean };

@@ -4,7 +4,7 @@ Diagnóstico de negocio con la API de Claude. Regalo para las compras del Black 
 
 ## Cómo funciona
 1. Entra con su email → se comprueba que ha comprado en el BF → se le manda un enlace al correo (caduca en 30 min, un solo uso).
-   - Acceso si en Kit tiene `compra black friday 2026` (25677681, la pone Make) o `acceso emmaexe` (25677938, para dar acceso a mano).
+   - Acceso si en Kit tiene `compra black friday 2026` (25677681, la pone Make) o `compra navidad 2026` (26746805, la pone Make con el escenario de Navidad y mete en la secuencia 2995717) o `acceso emmaexe` (25677938, para dar acceso a mano).
    - Si no, y hay clave de WooCommerce: pedido pagado del 26 al 30 nov o del 26 al 30 dic con ese email de facturación (sin contar renovaciones de suscripción). Las ventanas están en `VENTANAS` de `lib/config.ts`.
    - `hola@emmallensa.com` (ADMIN_EMAILS) siempre entra.
 2. Chat con Claude (`claude-sonnet-5-5`): 4-6 preguntas, resumen para confirmar y diagnóstico con la herramienta `entregar_diagnostico`.

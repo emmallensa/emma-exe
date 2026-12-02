@@ -42,6 +42,7 @@ export const PERFILES: Record<
 
 export const KIT_TAGS = {
   compraBF: Number(process.env.TAG_COMPRA_BF || 25677681), // "compra black friday 2026" (la pone Make)
+  compraNavidad: Number(process.env.TAG_COMPRA_NAVIDAD || 26746805), // "compra navidad 2026" (la pone Make, secuencia 2995717)
   accesoManual: Number(process.env.TAG_ACCESO || 25677938), // "acceso emmaexe" (dar acceso a mano)
   diagnosticoHecho: Number(process.env.TAG_HECHO || 25677746), // "emmaexe diagnostico hecho" (regla de Kit: sale de la secuencia 2965167)
   // Miembros de Diffuze Inside (al darse de baja se les quita la etiqueta del plan): no se les recomienda la membresía.

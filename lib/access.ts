@@ -33,7 +33,7 @@ export async function checkAccess(email: string, conCompras = false): Promise<Ac
         return [];
       })
     : [];
-  let porKit = isAdmin(email) || tags.some((t) => t.id === KIT_TAGS.compraBF || t.id === KIT_TAGS.accesoManual);
+  let porKit = isAdmin(email) || tags.some((t) => t.id === KIT_TAGS.compraBF || t.id === KIT_TAGS.compraNavidad || t.id === KIT_TAGS.accesoManual);
 
   // Gmail: puede que la etiqueta esté en el mismo buzón escrito con los puntos en otro sitio.
   if (!porKit && esGmail(email)) {
@@ -70,7 +70,7 @@ export async function checkAccess(email: string, conCompras = false): Promise<Ac
 /** Busca entre quienes tienen etiqueta de acceso un email de Gmail que sea el mismo buzón. Lista cacheada 2 min. */
 async function varianteGmailConAcceso(email: string): Promise<KitSub | null> {
   const buscado = emailComparable(email);
-  for (const tagId of [KIT_TAGS.compraBF, KIT_TAGS.accesoManual]) {
+  for (const tagId of [KIT_TAGS.compraBF, KIT_TAGS.compraNavidad, KIT_TAGS.accesoManual]) {
     const k = `tagsubs:${tagId}`;
     let subs = await redis().get<KitSub[]>(k);
     if (!subs) {

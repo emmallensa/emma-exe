@@ -3,7 +3,7 @@ import { checkAccess } from "@/lib/access";
 import { makeToken } from "@/lib/session";
 import { sendLoginEmail } from "@/lib/mail";
 import { underLimit } from "@/lib/store";
-import { bfActivo, CATALOGO, LANDING_BF } from "@/lib/config";
+import { CATALOGO, ventaActiva } from "@/lib/config";
 
 export async function POST(req: Request) {
   const { email: raw } = (await req.json().catch(() => ({}))) as { email?: string };
@@ -39,7 +39,7 @@ async function enviar(req: Request, email: string) {
       return NextResponse.json(
         {
           titulo: "Emma.exe ya se ha apagado.",
-          error: "Estuvo encendida hasta el 31 de diciembre para las compras de Black Friday.",
+          error: "Estuvo encendida hasta el 31 de enero para las compras de Black Friday y de Navidad.",
         },
         { status: 403 },
       );
@@ -53,14 +53,14 @@ async function enviar(req: Request, email: string) {
         { status: 503 },
       );
     }
-    const bf = bfActivo();
+    const venta = ventaActiva();
     return NextResponse.json(
       {
-        titulo: "¿Seguro que compraste con este email en el Black Friday?",
+        titulo: "¿Seguro que compraste con este email?",
         error:
-          "No encuentro ninguna compra con él. Prueba con el email que usaste al pagar. Y si acabas de comprar, dale un par de minutos y vuelve a intentarlo.",
-        link: bf
-          ? { texto: "Ver lo que hay en Black Friday", url: LANDING_BF }
+          "Emma.exe se enciende con las compras de Black Friday y de la oferta de Navidad, y no encuentro ninguna con este email. Prueba con el que usaste al pagar. Y si acabas de comprar, dale un par de minutos y vuelve a intentarlo.",
+        link: venta
+          ? { texto: venta.nombre === "Navidad" ? "Ver la oferta de Navidad" : "Ver lo que hay en Black Friday", url: venta.landing }
           : { texto: "Ver los cursos", url: CATALOGO },
       },
       { status: 404 },

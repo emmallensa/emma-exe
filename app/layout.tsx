@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
   title: "Emma.exe · Tu diagnóstico 2027",
-  description: "El diagnóstico de negocio de Emma Llensa. Regalo de Black Friday.",
+  description: "El diagnóstico de negocio de Emma Llensa. Regalo de Black Friday y de Navidad.",
   robots: { index: false, follow: false },
 };
 

@@ -1,4 +1,4 @@
-import { BF_HASTA, LANDING_BF, DIFFUZE_INSIDE, type Perfil } from "./config";
+import { BF_HASTA, LANDING_BF, DIFFUZE_INSIDE, bfActivo, landingActiva, type Perfil } from "./config";
 
 // Lo único que Emma.exe puede recomendar. Nombre y enlace salen de aquí, nunca de la IA.
 // Sale de claude/catalogo-cursos-academia-diffuze.md (10 nov 2026) + piezas del Black Friday.
@@ -11,10 +11,10 @@ export type Opcion = {
   para: string; // lo que lee la IA para decidir
   perfiles: Perfil[];
   productIds: number[];
-  hasta?: Date; // piezas del BF: solo hasta el 30 nov
+  hasta?: Date; // solo hasta esta fecha
+  soloEnVenta?: boolean; // piezas que solo se venden durante el BF o la oferta de Navidad (enlace a la landing abierta)
 };
 
-const bf = (path: string) => LANDING_BF + path;
 
 export const OPCIONES: Opcion[] = [
   // VENTAS
@@ -101,42 +101,42 @@ export const OPCIONES: Opcion[] = [
     perfiles: ["productividad"],
     productIds: [31196],
   },
-  // PIEZAS DE DIFFUZE INSIDE (solo durante el BF)
+  // PIEZAS DE DIFFUZE INSIDE Y VÍDEO (solo mientras hay una venta abierta: BF o Navidad)
   {
     id: "bf_webs",
     nombre: "Haz webs con IA (Claude y ChatGPT)",
-    url: bf(""),
+    url: "", // se pone la landing de la venta abierta
     para: "Hacer su web o su página de venta con la IA. Para quien no tiene página de venta o la tiene muy floja.",
     perfiles: ["ventas"],
     productIds: [31838],
-    hasta: BF_HASTA,
+    soloEnVenta: true,
   },
   {
     id: "bf_carruseles",
     nombre: "Pack carruseles con IA",
-    url: bf(""),
+    url: "", // se pone la landing de la venta abierta
     para: "Carruseles de Instagram con su marca que se publican solos + automatizaciones con ManyChat. Para quien pierde horas creando contenido.",
     perfiles: ["marketing", "productividad"],
     productIds: [31839],
-    hasta: BF_HASTA,
+    soloEnVenta: true,
   },
   {
     id: "bf_meta_ads",
     nombre: "Gestiona Meta Ads con la IA",
-    url: bf(""),
+    url: "", // se pone la landing de la venta abierta
     para: "Solo para quien YA hace Meta Ads: conectar la cuenta a Claude o ChatGPT y llevar las campañas desde la IA.",
     perfiles: ["marketing"],
     productIds: [31841],
-    hasta: BF_HASTA,
+    soloEnVenta: true,
   },
   {
     id: "bf_video",
     nombre: "Curso de edición de vídeo con IA",
-    url: bf(""),
+    url: "", // se pone la landing de la venta abierta
     para: "Editar vídeos y reels con IA. Para quien quiere hacer vídeo y no tiene tiempo de editar.",
     perfiles: ["marketing"],
     productIds: [31697],
-    hasta: BF_HASTA,
+    soloEnVenta: true,
   },
   // SIEMPRE
   {
@@ -149,13 +149,19 @@ export const OPCIONES: Opcion[] = [
   },
 ];
 
+const conUrl = (o: Opcion, now = new Date()): Opcion => (o.soloEnVenta ? { ...o, url: landingActiva(now) } : o);
+
 export function opcionesPara(compradas: Set<number>, miembro = false, now = new Date()) {
   return OPCIONES.filter(
     (o) =>
       (!o.hasta || now <= o.hasta) &&
+      (!o.soloEnVenta || bfActivo(now)) &&
       !o.productIds.some((id) => compradas.has(id)) &&
       !(miembro && o.id === "diffuze_inside"),
-  );
+  ).map((o) => conUrl(o, now));
 }
 
-export const opcionPorId = (id: string) => OPCIONES.find((o) => o.id === id);
+export const opcionPorId = (id: string) => {
+  const o = OPCIONES.find((x) => x.id === id);
+  return o ? conUrl(o) : undefined;
+};

@@ -1,4 +1,4 @@
-import { BF_DESDE, BF_HASTA, DI_ANUAL, DI_TRIMESTRAL } from "./config";
+import { DI_ANUAL, DI_TRIMESTRAL, VENTANAS, enVentana } from "./config";
 import { mismoEmail } from "./email";
 
 // API REST de WooCommerce con una clave de SOLO LECTURA (WooCommerce > Ajustes > Avanzado > API REST).
@@ -54,37 +54,46 @@ function esMiembro(orders: Order[], now = Date.now()) {
 }
 
 /**
- * Solo para dar acceso: ¿tiene este email un pedido pagado del Black Friday?
- * Pide a la tienda solo los pedidos de esos 5 días (no todo el historial), así que va mucho más rápido.
+ * Solo para dar acceso: ¿tiene este email un pedido pagado del Black Friday o de la oferta de Navidad?
+ * Pide a la tienda solo los pedidos de cada ventana de venta (no todo el historial), así que va mucho más rápido.
  * Devuelve null si la tienda no contesta: así se distingue «no ha comprado» de «no lo he podido comprobar».
  */
 export async function compraBFWoo(email: string): Promise<boolean | null> {
   if (!wooConfigurado()) return null;
   const base = process.env.WC_URL || "https://emmallensa.com";
   const auth = Buffer.from(`${process.env.WC_CONSUMER_KEY}:${process.env.WC_CONSUMER_SECRET}`).toString("base64");
-  const params = new URLSearchParams({
-    search: email,
-    after: BF_DESDE.toISOString(),
-    before: BF_HASTA.toISOString(),
-    dates_are_gmt: "true",
-    per_page: "100",
-    status: "any",
-  });
-  for (let intento = 0; intento < 2; intento++) {
-    try {
-      const r = await fetch(`${base}/wp-json/wc/v3/orders?${params}`, {
-        headers: { Authorization: `Basic ${auth}` },
-        cache: "no-store",
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!r.ok) throw new Error(`WooCommerce ${r.status}`);
-      const orders = ((await r.json()) as Order[]).filter((o) => mismoEmail(o.billing?.email || "", email));
-      return orders.some((o) => PAGADO.includes(o.status) && !esRenovacion(o));
-    } catch (e) {
-      console.error("WooCommerce BF", intento + 1, e);
+  // Solo las ventanas que ya han empezado (antes no puede haber pedidos).
+  const ventanas = VENTANAS.filter((v) => Date.now() >= v.desde.getTime());
+  let fallo = false;
+  for (const v of ventanas) {
+    const params = new URLSearchParams({
+      search: email,
+      after: v.desde.toISOString(),
+      before: v.hasta.toISOString(),
+      dates_are_gmt: "true",
+      per_page: "100",
+      status: "any",
+    });
+    let hecho = false;
+    for (let intento = 0; intento < 2; intento++) {
+      try {
+        const r = await fetch(`${base}/wp-json/wc/v3/orders?${params}`, {
+          headers: { Authorization: `Basic ${auth}` },
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!r.ok) throw new Error(`WooCommerce ${r.status}`);
+        const orders = ((await r.json()) as Order[]).filter((o) => mismoEmail(o.billing?.email || "", email));
+        if (orders.some((o) => PAGADO.includes(o.status) && !esRenovacion(o))) return true;
+        hecho = true;
+        break;
+      } catch (e) {
+        console.error("WooCommerce", v.nombre, intento + 1, e);
+      }
     }
+    if (!hecho) fallo = true;
   }
-  return null;
+  return fallo ? null : false;
 }
 
 export async function infoWoo(email: string): Promise<InfoWoo | null> {
@@ -94,7 +103,7 @@ export async function infoWoo(email: string): Promise<InfoWoo | null> {
     const productos = new Set(orders.flatMap((o) => o.line_items.map((l) => l.product_id)));
     const compraBF = orders.some((o) => {
       const t = new Date(o.date_created_gmt + "Z").getTime();
-      return t >= BF_DESDE.getTime() && t <= BF_HASTA.getTime() && !esRenovacion(o);
+      return enVentana(t) && !esRenovacion(o);
     });
     return { compraBF, productos, miembro: esMiembro(orders) };
   } catch (e) {

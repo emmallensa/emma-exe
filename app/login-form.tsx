@@ -80,7 +80,7 @@ export default function LoginForm({ motivo }: { motivo?: string }) {
                     {estado === "enviando" ? "Cargando…" : "Ejecutar >"}
                   </button>
                 </div>
-                <p className="note">Gratis con cualquier compra de Black Friday. Te mando un enlace al correo para entrar.</p>
+                <p className="note">Gratis con cualquier compra de Black Friday o de Navidad. Te mando un enlace al correo para entrar.</p>
               </form>
             )}
             {error && (

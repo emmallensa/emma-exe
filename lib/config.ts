@@ -51,7 +51,19 @@ export const KIT_TAGS = {
 // Fechas en hora de España (CET, UTC+1 en estas fechas).
 export const BF_DESDE = new Date("2026-11-26T00:00:00+01:00");
 export const BF_HASTA = new Date("2026-11-30T23:59:59+01:00");
-export const ABIERTO_HASTA = new Date(process.env.ABIERTO_HASTA || "2026-12-31T23:59:59+01:00");
+export const NAVIDAD_DESDE = new Date("2026-12-26T00:00:00+01:00");
+export const NAVIDAD_HASTA = new Date("2026-12-30T23:59:59+01:00");
+// Ventanas de compra que dan acceso a Emma.exe (Black Friday y oferta de Navidad del wrapped).
+export const VENTANAS = [
+  { desde: BF_DESDE, hasta: BF_HASTA, landing: "https://emmallensa.com/finalizar-bf-2026/", nombre: "Black Friday" },
+  { desde: NAVIDAD_DESDE, hasta: NAVIDAD_HASTA, landing: "https://emmallensa.com/finalizar-navidad-2026/", nombre: "Navidad" },
+];
+export const enVentana = (t: number) => VENTANAS.some((v) => t >= v.desde.getTime() && t <= v.hasta.getTime());
+/** La venta abierta ahora mismo (o null si no hay ninguna). */
+export const ventaActiva = (now = new Date()) => VENTANAS.find((v) => now >= v.desde && now <= v.hasta) || null;
+// Abierto hasta el 31 ene 2027 (una variable ABIERTO_HASTA en Vercel solo sirve para alargarlo, no para acortarlo).
+const ABIERTO_MIN = Date.parse("2027-01-31T23:59:59+01:00");
+export const ABIERTO_HASTA = new Date(Math.max(ABIERTO_MIN, Date.parse(process.env.ABIERTO_HASTA || "") || 0));
 
 export const LIMITES = {
   mensajesPorDiagnostico: 20,
@@ -66,4 +78,6 @@ export const DIFFUZE_INSIDE = "https://emmallensa.com/diffuze-inside/";
 export const DI_TRIMESTRAL = 29903;
 export const DI_ANUAL = 29907;
 
-export const bfActivo = (now = new Date()) => now <= BF_HASTA;
+export const bfActivo = (now = new Date()) => !!ventaActiva(now);
+/** Landing de la venta abierta ahora, o la del BF si no hay ninguna. */
+export const landingActiva = (now = new Date()) => ventaActiva(now)?.landing || LANDING_BF;

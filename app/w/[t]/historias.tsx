@@ -215,15 +215,16 @@ export default function Historias({ d }: { d: Wrapped }) {
             <span className="lbl" style={{ opacity: 0.7, fontSize: 11 }}>Tu código</span>
             <span className="codev">{d.cupon}</span>
           </span>
-          <span className="sm" style={{ textAlign: "right", fontSize: 12 }}>{copiado ? "Copiado" : "Solo funciona\ncon tu email"}</span>
+          <span className="sm" style={{ textAlign: "right", fontSize: 12 }}>{copiado ? "Copiado" : "Ya va aplicado\nen el botón"}</span>
         </button>
         <a className="cta" href={d.urlCompra} style={{ background: "#E91E8C", color: "#fff" }}>
-          Usar mi descuento
+          Comprar con mi 15 % ya aplicado
         </a>
+        <p className="sm" style={{ textAlign: "center", fontWeight: 700 }}>No tienes que copiar ni escribir nada: al pulsar, el descuento ya está puesto en el pago.</p>
         <p className="sm" style={{ textAlign: "center" }}>
           Hasta el 30 de diciembre a las 23:59 · quedan <span className="mono">{cuentaAtras(now)}</span>
         </p>
-        <p className="sm" style={{ textAlign: "center", fontSize: 12, opacity: 0.65 }}>En Diffuze Inside, el descuento es en la primera cuota.</p>
+        <p className="sm" style={{ textAlign: "center", fontSize: 12, opacity: 0.65 }}>Solo funciona con tu email. En Diffuze Inside, el descuento es en la primera cuota.</p>
         <div className="sp" style={{ flex: 1 }} />
       </>
     ),

@@ -117,6 +117,7 @@ button{font-family:inherit}
 .msg.assistant .cursor{background:var(--bsod)}
 
 /* Wrapped personal: pantalla sin enlace válido */
+html:has(.wr-vacio),body:has(.wr-vacio){background:#0A0A0A}
 .wr-vacio{max-width:520px;margin:0 auto;padding:64px 24px;font-family:var(--sans);color:#fff;background:#0A0A0A;min-height:100vh}
 .wr-vacio .wr-lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
 .wr-vacio h1{font-size:40px;line-height:1.05;margin:16px 0}

@@ -8,8 +8,9 @@ import { PRODUCTOS } from "@/lib/wrapped";
 //   ?paso=kit    → pone a cada comprador el campo wrapped_url y la etiqueta «wrapped 2026» en Kit
 //   &prueba=1    → con paso=kit, no escribe nada: solo cuenta
 //   &limite=1    → con paso=kit, escribe como mucho a N personas (para probar)
-// paso=kit va por tandas de unos 4 minutos: se salta a quien ya tiene la etiqueta y devuelve «quedan».
-// Hay que repetirlo hasta que quedan = 0. No usa los endpoints /bulk de Kit: solo aceptan OAuth y aquí hay clave de API.
+//   &tras=ID     → con paso=kit, sigue a partir de ese suscriptor
+// paso=kit va por tandas de unos 4 minutos y devuelve «siguiente»: hay que repetir con &tras=<siguiente> hasta que sea null.
+// También se salta a quien ya tiene la etiqueta, pero Kit tarda unos minutos en reflejarlo: por eso hace falta «tras». No usa los endpoints /bulk de Kit: solo aceptan OAuth y aquí hay clave de API.
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
@@ -98,19 +99,6 @@ export async function GET(req: Request) {
   if (!yo || !isAdmin(yo)) return NextResponse.json({ error: "Solo para Emma" }, { status: 403 });
   const u = new URL(req.url);
   const paso = u.searchParams.get("paso");
-
-  if (paso === "diag") {
-    // Temporal: qué contesta Kit a los endpoints en bloque (listas vacías, no escribe nada).
-    const ver = async (path: string, body: unknown) => {
-      const r = await fetch(`${KIT}${path}`, { method: "POST", headers: kitH(), body: JSON.stringify(body) });
-      return { status: r.status, texto: (await r.text()).slice(0, 300) };
-    };
-    return NextResponse.json({
-      campo: await ver("/bulk/custom_fields/subscribers", { custom_field_values: [] }),
-      etiqueta: await ver("/bulk/tags/subscribers", { taggings: [] }),
-    });
-  }
-
   const lista = await compradores();
 
   if (paso === "stats") {
@@ -121,6 +109,7 @@ export async function GET(req: Request) {
 
   if (paso === "kit") {
     const prueba = u.searchParams.get("prueba") === "1";
+    const tras = Number(u.searchParams.get("tras")) || 0;
     const limite = Number(u.searchParams.get("limite")) || Infinity;
     const subs = new Map((await listaKit("/subscribers")).map((x) => [emailComparable(x.email_address), x]));
     const hechos = new Set((await listaKit(`/tags/${ETIQUETA}/subscribers`)).map((x) => x.id));
@@ -128,17 +117,21 @@ export async function GET(req: Request) {
       const sub = subs.get(emailComparable(g.email));
       return sub ? [{ sub, email: g.email }] : [];
     });
-    const pendientes = enKit.filter((f) => !hechos.has(f.sub.id));
+    const pendientes = enKit.filter((f) => f.sub.id > tras && !hechos.has(f.sub.id)).sort((a, b) => a.sub.id - b.sub.id);
     const base = { compradores: lista.length, enKit: enKit.length, sinKit: lista.length - enKit.length, yaHechos: enKit.length - pendientes.length };
     if (prueba) return NextResponse.json({ ...base, quedan: pendientes.length, primero: pendientes[0]?.sub.id });
 
     let escritos = 0;
+    let vistos = 0;
+    let ultimo = tras;
     let fallosCampo = 0;
     let fallosTag = 0;
     const ids: number[] = [];
     const errores = new Set<string>();
     for (const { sub, email } of pendientes.slice(0, limite)) {
       if (Date.now() - inicio > 240000) break; // margen antes de los 300 s de Vercel
+      vistos++;
+      ultimo = sub.id;
       const url = URL_BASE + (await makeToken(email, "wrapped", "90d"));
       // El email y el nombre van tal como están en Kit, para no cambiarlos.
       const a = await escribir("PUT", `/subscribers/${sub.id}`, { email_address: sub.email_address, first_name: sub.first_name, fields: { wrapped_url: url } });
@@ -157,7 +150,7 @@ export async function GET(req: Request) {
       escritos++;
       if (ids.length < 3) ids.push(sub.id);
     }
-    return NextResponse.json({ ...base, escritos, quedan: pendientes.length - escritos, fallosCampo, fallosTag, ids, errores: [...errores].slice(0, 5) });
+    return NextResponse.json({ ...base, escritos, siguiente: vistos < pendientes.length ? ultimo : null, quedan: pendientes.length - vistos, fallosCampo, fallosTag, ids, errores: [...errores].slice(0, 5) });
   }
 
   return NextResponse.json({ error: "Usa ?paso=stats o ?paso=kit" }, { status: 400 });

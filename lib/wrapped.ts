@@ -79,7 +79,7 @@ const EN_VENTA: Record<number, { nombre: string; precio: number }> = {
 };
 
 /** Cifras de grupo (compradores de 2025-2026). Se recalculan con /api/wrapped/admin?paso=stats antes de enviar. */
-export const GRUPO = { total: 1378, alMenos: { 2: 540, 3: 251, 4: 175, 5: 117, 6: 77 } as Record<number, number> }; // 2 dic 2026
+export const GRUPO = { total: 1384, alMenos: { 2: 540, 3: 252, 4: 175, 5: 117, 6: 77 } as Record<number, number> }; // 20 dic 2026
 
 export const CUPON = "WRAPPED15";
 export const DESCUENTO = 0.15;

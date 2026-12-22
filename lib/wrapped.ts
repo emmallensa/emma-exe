@@ -1,8 +1,10 @@
 // Wrapped personal 2026: datos de cada alumno sacados de sus pedidos de WooCommerce.
 // Solo se enseñan cursos y fechas, nunca lo que ha gastado.
 
-import { ordersFor, esRenovacion, type Order } from "./woo";
-import { DI_ANUAL, DI_TRIMESTRAL, NAVIDAD_HASTA } from "./config";
+import { ordersFor, esRenovacion, esMiembro, type Order } from "./woo";
+import { findSubscriber, subscriberTags, subscribersForTag } from "./kit";
+import { esGmail, mismoEmail } from "./email";
+import { DI_ANUAL, DI_TRIMESTRAL, KIT_TAGS, NAVIDAD_HASTA } from "./config";
 
 export type Tema = "ia" | "anuncios" | "contenido" | "ventas";
 
@@ -82,6 +84,8 @@ const EN_VENTA: Record<number, { nombre: string; precio: number }> = {
 export const GRUPO = { total: 1384, alMenos: { 2: 540, 3: 252, 4: 175, 5: 117, 6: 77 } as Record<number, number> }; // 20 dic 2026
 
 export const CUPON = "WRAPPED15";
+/** Para miembros de Diffuze Inside: mismo 15 %, pero en WooCommerce excluye la membresía (trimestral y anual). */
+export const CUPON_MIEMBROS = "WRAPPED15CURSOS";
 export const DESCUENTO = 0.15;
 export const URL_COMPRA = "https://emmallensa.com/finalizar-navidad-2026/";
 
@@ -106,6 +110,8 @@ export type Wrapped = {
   di: { desde: string } | null;
   grupo: { n: number; texto: string; pct: string } | null;
   reco: { id: number; nombre: string; porque: string; precio: string; precioDto: string; img: string | null; esDI: boolean } | null;
+  /** Miembro actual de Diffuze Inside (también mensual de Skool). */
+  miembro: boolean;
   cupon: string;
   urlCompra: string;
   cerrado: boolean;
@@ -165,6 +171,22 @@ function recomendar(tiene: Set<number>, temas: Record<Tema, number>, esDI: boole
   if (!r) return null;
   const v = EN_VENTA[r[1]];
   return { id: r[1], nombre: v.nombre, porque: r[2], precio: euros(v.precio), precioDto: euros(Math.round(v.precio * (1 - DESCUENTO) * 100) / 100), esDI: r[1] === 29903 };
+}
+
+/** Miembro actual: pedido reciente en WooCommerce o etiqueta de plan en Kit (así se reconoce también el mensual, que paga en Skool). */
+async function miembroActual(email: string, orders: Order[]): Promise<boolean> {
+  if (esMiembro(orders)) return true;
+  try {
+    const sub = await findSubscriber(email);
+    if (sub && (await subscriberTags(sub.id)).some((t) => KIT_TAGS.miembroDI.includes(t.id))) return true;
+    if (!esGmail(email)) return false;
+    // Gmail: puede estar en Kit con los puntos en otro sitio.
+    const listas = await Promise.all(KIT_TAGS.miembroDI.map((id) => subscribersForTag(id)));
+    return listas.flat().some((x) => mismoEmail(x.email_address, email));
+  } catch (e) {
+    console.error("wrapped kit", e);
+    return false;
+  }
 }
 
 export async function datosWrapped(email: string, now = new Date()): Promise<Wrapped | null> {
@@ -239,7 +261,9 @@ export async function datosWrapped(email: string, now = new Date()): Promise<Wra
     : null;
 
   const tiene = new Set(lista.map(([id]) => id));
-  const reco = recomendar(tiene, temas, !!diDesde);
+  const miembro = await miembroActual(email, orders);
+  const reco = recomendar(tiene, temas, miembro || !!diDesde);
+  const cupon = miembro ? CUPON_MIEMBROS : CUPON;
   const imgs = await imagenes([...lista.map(([id]) => id), ...(reco ? [reco.id] : [])]);
 
   const nombre = (orders[orders.length - 1].billing.first_name || "").trim().split(/\s+/)[0] || "";
@@ -256,8 +280,9 @@ export async function datosWrapped(email: string, now = new Date()): Promise<Wra
     di: diDesde ? { desde: diDesde.getUTCFullYear() === now.getUTCFullYear() ? MESES[diDesde.getUTCMonth()] : mesAnio(diDesde) } : null,
     grupo,
     reco: reco ? { ...reco, img: imgs[reco.id] ?? null } : null,
-    cupon: CUPON,
-    urlCompra: `${URL_COMPRA}?cupon=${CUPON}${reco ? `&quiero=${reco.id}` : ""}`,
+    miembro,
+    cupon,
+    urlCompra: `${URL_COMPRA}?cupon=${cupon}${reco ? `&quiero=${reco.id}` : ""}`,
     cerrado: now > NAVIDAD_HASTA,
   };
 }

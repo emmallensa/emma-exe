@@ -44,7 +44,7 @@ export type InfoWoo = { compraBF: boolean; productos: Set<number>; miembro: bool
 
 const DIA = 86400000;
 /** Miembro de Diffuze Inside por WooCommerce: pedido pagado (alta o renovación) del trimestral en los últimos 100 días o del anual en los últimos 370. */
-function esMiembro(orders: Order[], now = Date.now()) {
+export function esMiembro(orders: Order[], now = Date.now()) {
   return orders.some((o) => {
     const edad = now - new Date(o.date_created_gmt + "Z").getTime();
     return o.line_items.some(

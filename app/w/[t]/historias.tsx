@@ -202,7 +202,7 @@ export default function Historias({ d }: { d: Wrapped }) {
         <div className="sp" style={{ flex: 0.6 }} />
         <p className="big pop" style={{ fontSize: 120, color: "#E91E8C" }}>15 %</p>
         <p className="t" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.25 }}>
-          en lo que quieras de la academia. Y Emma.exe de regalo con tu compra.
+          {d.miembro ? "en el curso suelto que quieras." : "en lo que quieras de la academia."} Y Emma.exe de regalo con tu compra.
         </p>
         <button
           type="button"
@@ -224,7 +224,7 @@ export default function Historias({ d }: { d: Wrapped }) {
         <p className="sm" style={{ textAlign: "center" }}>
           Hasta el 30 de diciembre a las 23:59 · quedan <span className="mono">{cuentaAtras(now)}</span>
         </p>
-        <p className="sm" style={{ textAlign: "center", fontSize: 12, opacity: 0.65 }}>Solo funciona con tu email. En Diffuze Inside, el descuento es en la primera cuota.</p>
+        <p className="sm" style={{ textAlign: "center", fontSize: 12, opacity: 0.65 }}>{d.miembro ? "Solo funciona con tu email. Vale para los cursos sueltos, no para tu cuota de Diffuze Inside." : "Solo funciona con tu email. En Diffuze Inside, el descuento es en la primera cuota."}</p>
         <div className="sp" style={{ flex: 1 }} />
       </>
     ),
